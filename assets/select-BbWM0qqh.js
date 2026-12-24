@@ -25,7 +25,7 @@ function x(e){let n=e.id&&r.includes(e.id)?e.id:`sola`,i=e.lane;return{id:n,slot
          </div>
          <section class="pick-browser" aria-label="Pilot roster">
           <div class="roster-filter">
-           <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" enterkeyhint="search" aria-label="尋找駕駛員或造型" placeholder="搜尋 200" spellcheck="false" autocomplete="off" maxlength="48"></label>
+           <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" enterkeyhint="search" aria-label="尋找駕駛員或造型" placeholder="搜尋 200 名角色" spellcheck="false" autocomplete="off" maxlength="48"></label>
            <button type="button" class="role-choice" id="draft-role" aria-label="Filter by position"></button>
           </div>
           <nav class="pick-list" aria-label="Pilots"></nav>
@@ -201,7 +201,7 @@ function pilotBrowser(draft,events){
     count.textContent=all.length?((page+1)+" / "+pages):"0";
     count.title=all.length+" 名駕駛員";
     count.setAttribute("aria-label",all.length+" 名駕駛員，第 "+(page+1)+" 頁，共 "+pages+" 頁");
-    browser.querySelector(".roster-count").textContent=all.length+" 名駕駛員";
+    browser.querySelector(".roster-count").textContent=all.length+" 名角色";
     back.disabled=next.disabled=pages===1;
   }
   function filter(){

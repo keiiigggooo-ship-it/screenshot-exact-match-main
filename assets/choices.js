@@ -24,7 +24,7 @@ const icons = {
   lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
 }
 const roles = {
-  '': '全部職位',
+  '': '全部定位',
   top: '上路',
   mid: '中路',
   jungle: '打野',
@@ -37,7 +37,7 @@ const narrow = {
   jungle: '打野',
   support: '輔助',
   carry: '射手',
-  '': '全部職位',
+  '': '全部定位',
 }
 function icon(name, css = 'pick-mark') {
   return (
