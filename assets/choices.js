@@ -24,20 +24,20 @@ const icons = {
   lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
 }
 const roles = {
-  '': '全部定位',
-  top: '上路',
-  mid: '中路',
-  jungle: '打野',
-  carry: '下路射手',
-  support: '輔助',
+  '': 'All roles',
+  top: 'Upper lane',
+  mid: 'Crossing',
+  jungle: 'Gardens',
+  carry: 'Carry',
+  support: 'Support',
 }
 const narrow = {
-  top: '上路',
-  mid: '中路',
-  jungle: '打野',
-  support: '輔助',
-  carry: '射手',
-  '': '全部定位',
+  top: 'Upper',
+  mid: 'Mid',
+  jungle: 'Jungle',
+  support: 'Support',
+  carry: 'Carry',
+  '': 'All roles',
 }
 function icon(name, css = 'pick-mark') {
   return (
