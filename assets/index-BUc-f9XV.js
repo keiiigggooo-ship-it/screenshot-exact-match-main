@@ -1,4 +1,19 @@
 import { Online } from "./online.js";
+window.addEventListener('starglade-p2p-session', (event) => {
+  const session = event.detail
+  const round = session?.round
+  const slot = session?.localPlayer?.slot
+  if (!round || !slot) return
+  const bottom = slot === 'carry' || slot === 'support'
+  J = {
+    ...J,
+    id: session.localPlayer.pilot,
+    theme: round.theme,
+    difficulty: round.difficulty,
+    lane: bottom ? 'bottom' : slot,
+    role: bottom ? slot : undefined,
+  }
+})
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./select-BbWM0qqh.js","./formation-BJ2HbTJH.js","./math-BeznQeaw.js","./select-DW32hrnA.css","./game-D4p1ukqj.js","./world-nTRmKwOz.js","./rolldown-runtime-P3Pd_6ND.js","./portrait-BIrRc5Aw.js","./three-BwUlB-bb.js","./models-Dr93gRH9.js","./game-71j0XDET.css"])))=>i.map(i=>d[i]);
 (function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();function e(){if(window.isSecureContext)try{if(window.caches)return navigator.serviceWorker}catch{}}var t=e(),n=!1,r;function i(e){let n=e?.name;(n===`SecurityError`||n===`NotAllowedError`)&&(t=void 0,r?.())}function a(){if(n&&t)try{let e=performance.getEntriesByType(`resource`).map(e=>e.name);t.controller?.postMessage({seen:e})}catch(e){i(e)}}async function o(e){await e.register(`./sw.js`,{updateViaCache:`none`}),await e.ready,n=!0,e.controller?a():e.addEventListener(`controllerchange`,a,{once:!0})}function s(){if(!t)return;let e=()=>{t&&o(t).catch(i)};document.readyState===`complete`?e():window.addEventListener(`load`,e,{once:!0})}function c(){t&&setTimeout(a,850)}function l(e){return e<1e6?Math.max(1,Math.ceil(e/1e3))+` KB`:(e/1e6).to固定(1)+` MB`}function u(){return t?`<div class="sky-row sky-files" data-library="checking">
     <div class="sky-desc"><b>Offline play</b><p>Checking saved game files…</p>

@@ -92,6 +92,9 @@ export class Online {
     document.body.append(this.dialog, this.notice)
     this.mode = null
     this.session = null
+    window.addEventListener('starglade-p2p-session', (event) => {
+      this.session = event.detail ?? null
+    })
     this.picker = null
     this.timer = 0
     this.retries = 0
@@ -269,6 +272,11 @@ export class Online {
     this.reset()
   }
   back() {
+    if (this.session?.p2p) {
+      this.session = null
+      window.dispatchEvent(new Event('starglade-p2p-leave'))
+      return false
+    }
     if (!this.mode && !this.session) return false
     if (this.editing) {
       this.editing = false

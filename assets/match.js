@@ -5,6 +5,7 @@ import {
   f as n,
   i as r,
   l as i,
+  n as roleMap,
   o as a,
   r as o,
   s,
@@ -4098,11 +4099,21 @@ var M_ = (e, t) => Math.hypot(t.x - e.x, t.y - e.y),
     camps = []
     begun = !1
     constructor(e, t = `sola`, n = `normal`, r = 1, i, a, room) {
+      n = room?.difficulty ?? n
       let { lineups: o, slots: s } = room ?? c(t, r, i, a)
-      ;(super(e.field, room ? new MatchPaths(e.nav) : e.nav, { lineups: o, map: e.map, seed: r }, W_),
+      const localTeam = room?.localTeam
+      ;(super(
+        e.field,
+        room ? new MatchPaths(e.nav) : e.nav,
+        { lineups: o, map: e.map, seed: r, ...(localTeam ? { playerTeam: localTeam } : {}) },
+        W_,
+      ),
         (this.difficulty = n),
         (this.posts = s),
-        (this.champ = this.champions.find((p) => p.champId === t) ?? this.champ),
+        (this.champ =
+          this.champions.find(
+            (p) => p.champId === t && (!localTeam || p.team === localTeam),
+          ) ?? this.champ),
         (this.playerTeam = this.champ.team),
         (this.vision = new w_(e.map)),
         (this.waterTest = e.wet ?? null))
@@ -4305,6 +4316,80 @@ var M_ = (e, t) => Math.hypot(t.x - e.x, t.y - e.y),
     }
   }
 export { G_ as Match }
+
+export function makeP2PRound(host, guest, seed, sessionId) {
+  if (
+    !host ||
+    !guest ||
+    typeof host.id !== `string` ||
+    typeof guest.id !== `string` ||
+    host.id === guest.id ||
+    !a[host.id] ||
+    !a[guest.id] ||
+    !Number.isSafeInteger(seed) ||
+    seed < 1 ||
+    seed > 0x7fffffff
+  )
+    throw new TypeError(`Invalid P2P match picks`)
+
+  const lane = (pick) =>
+    pick.position === `carry` || pick.position === `support` ? `bottom` : pick.position
+  const role = (pick) => (lane(pick) === `bottom` ? pick.position : undefined)
+  const { lineups, slots } = c(host.id, seed, lane(host), role(host))
+  const present = new Set([...lineups.tide, ...lineups.ember])
+
+  if (present.has(guest.id)) {
+    const team = lineups.tide.includes(guest.id) ? `tide` : `ember`
+    const lineup = lineups[team]
+    const index = lineup.indexOf(guest.id)
+    const slot = slots[guest.id].slot
+    const used = new Set([...lineups.tide, ...lineups.ember])
+    used.delete(guest.id)
+    const pool = Object.keys(a).filter((id) => roleMap[id] === slot && !used.has(id))
+    const candidates = pool.length
+      ? pool
+      : Object.keys(a).filter((id) => !used.has(id))
+    if (!candidates.length) throw new Error(`No replacement Pilot is available`)
+    const rng = re((seed + 0x51ed270b) % 0x7fffffff || 1)
+    const replacement = candidates[rng.int(candidates.length)]
+    lineup[index] = replacement
+    delete slots[guest.id]
+    slots[replacement] = { team, slot }
+  }
+
+  const opposing = lineups.ember.find((id) => slots[id]?.slot === guest.position)
+  if (!opposing) throw new Error(`No opposing slot is available for the guest`)
+  const opposingIndex = lineups.ember.indexOf(opposing)
+  lineups.ember[opposingIndex] = guest.id
+  delete slots[opposing]
+  slots[guest.id] = { team: `ember`, slot: guest.position }
+
+  const players = []
+  for (const team of [`tide`, `ember`]) {
+    const offset = team === `tide` ? 0 : 5
+    lineups[team].forEach((pilot, index) => {
+      if (pilot === host.id || pilot === guest.id)
+        players.push({
+          seat: offset + index,
+          pilot,
+          guest: pilot === guest.id,
+          team,
+          slot: slots[pilot].slot,
+        })
+    })
+  }
+
+  return {
+    seed,
+    sessionId,
+    theme: host.theme,
+    difficulty: host.difficulty,
+    lineups,
+    slots,
+    players,
+  }
+}
+
 function b(e) {
   let t = e.impulses
   if (!t) return

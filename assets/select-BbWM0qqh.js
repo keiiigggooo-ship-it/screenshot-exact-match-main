@@ -1,4 +1,5 @@
 import { draftField as m, bindChoice, roleFilter, resetRoles } from './choices.js';
+import { P2PSession } from './session.js'
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./portrait-BIrRc5Aw.js","./rolldown-runtime-P3Pd_6ND.js","./three-BwUlB-bb.js","./math-BeznQeaw.js","./formation-BJ2HbTJH.js","./models-Dr93gRH9.js","./index-BUc-f9XV.js","./index-m5UqC7Ds.css"])))=>i.map(i=>d[i]);
 import{a as e,n as t,o as n,s as r,u as i}from"./formation-BJ2HbTJH.js";import{_ as a,d as o,g as s,h as c,m as l,p as u,t as d}from"./index-BUc-f9XV.js";var h={pose:`Idle`,walk:`Walk`,run:`Run`,attack:`Attack`},g={top:`Upper lane`,mid:`Crossing`,jungle:`Gardens`,carry:`Lower carry`,support:`Lower support`},_={easy:`Easy`,normal:`Normal`,hard:`Hard`},v={sola:`Dawn lancer`,vesk:`Emberwright`,kiri:`Storm scout`,orro:`Bell keeper`,vela:`Eclipse weaver`,pip:`Siege engineer`,rook:`Star navigator`,ossa:`Temple guard`,luma:`Shinobi medic`,nix:`Spire prowler`},y={sola:`Glide over a low wall and spend the stored sunlight on your next strike.`,vesk:`Leap into a crowd, stun the front line and hold your ground behind a shield of embers.`,kiri:`Send a gust around a corner, then vault the wall to finish the chase.`,orro:`Drop a sky bell into the lane, then spread your wings and sweep over a wall.`,vela:`Draw enemies into orbit and catch them on the return of your ring.`,pip:`Trap a narrow path and close the escape route with a barrage of flares.`,rook:`Find hidden enemies, then draw a line through their ranks from a safe distance.`,ossa:`Lead the charge with twin drums. Shield your squad while they catch up.`,luma:`Bind enemies with silk and send paper swallows to heal your team.`,nix:`Slip across rooftops, vanish under a veil and single out a rival.`},b=e=>`./art/start/${e}.webp`;
 function x(e){let n=e.id&&r.includes(e.id)?e.id:`sola`,i=e.lane;return{id:n,slot:i===`bottom`?e.role===`support`?`support`:`carry`:i===`jungle`||i===`mid`||i===`top`?i:t[n],rank:e.difficulty===`easy`||e.difficulty===`hard`?e.difficulty:`normal`}}var S=class{root;options;motion=`pose`;displaySlot;displayMotion;current;preview;closed=!1;paused=!1;ticket=0;active;handlers=new AbortController;find=e=>this.root.querySelector(e);constructor(e,t,i,f=!0){this.root=e,this.options=i,this.current=x(t);this.pool=themeIndex(t?.theme);let{slot:p,rank:v}=this.current;e.innerHTML=`<div class="sky-draft">
@@ -281,6 +282,82 @@ const validPick = (pick) =>
   positions.has(pick.role || pick.lane) &&
   difficulties.has(pick.difficulty)
 
+const validP2PPick = (pick) =>
+  pick &&
+  validPick({
+    id: pick.id,
+    role: pick.position,
+    theme: pick.theme,
+    difficulty: pick.difficulty,
+  }) &&
+  typeof pick.name === 'string' &&
+  pick.name.length <= 64
+
+const validP2PRound = (round, host, guest) => {
+  if (
+    !round ||
+    !Number.isSafeInteger(round.seed) ||
+    round.seed < 1 ||
+    round.seed > 0x7fffffff ||
+    typeof round.sessionId !== 'string' ||
+    !/^[\da-f-]{36}$/i.test(round.sessionId) ||
+    round.theme !== host.theme ||
+    round.difficulty !== host.difficulty ||
+    !round.lineups ||
+    !round.slots ||
+    !Array.isArray(round.players) ||
+    round.players.length !== 2 ||
+    !round.players.every((player) => player && typeof player === 'object')
+  )
+    return false
+
+  const ids = new Set()
+  for (const team of ['tide', 'ember']) {
+    const lineup = round.lineups[team]
+    if (!Array.isArray(lineup) || lineup.length !== 5) return false
+    const assigned = new Set()
+    for (const [index, id] of lineup.entries()) {
+      const slot = round.slots[id]
+      if (
+        typeof id !== 'string' ||
+        !/^[a-z0-9-]{1,32}$/.test(id) ||
+        ids.has(id) ||
+        !slot ||
+        slot.team !== team ||
+        !positions.has(slot.slot) ||
+        assigned.has(slot.slot)
+      )
+        return false
+      ids.add(id)
+      assigned.add(slot.slot)
+      const player = round.players.find((entry) => entry.pilot === id)
+      if (player) {
+        const seat = (team === 'tide' ? 0 : 5) + index
+        if (player.team !== team || player.seat !== seat || player.slot !== slot.slot)
+          return false
+      }
+    }
+    if (assigned.size !== 5) return false
+  }
+
+  return (
+    round.players.some(
+      (player) =>
+        player.pilot === host.id &&
+        player.team === 'tide' &&
+        player.slot === host.position &&
+        round.lineups.tide[player.seat] === host.id,
+    ) &&
+    round.players.some(
+      (player) =>
+        player.pilot === guest.id &&
+        player.team === 'ember' &&
+        player.slot === guest.position &&
+        round.lineups.ember[player.seat - 5] === guest.id,
+    )
+  )
+}
+
 export class P2P {
   constructor() {
     this.dialog = document.createElement('dialog')
@@ -317,7 +394,10 @@ export class P2P {
     this.selectionTimer = 0
     this.started = false
     this.starting = false
+    this.session = null
     window.addEventListener('pagehide', () => this.leave())
+    window.addEventListener('zenith-home', () => this.role && this.leave())
+    window.addEventListener('starglade-p2p-leave', () => this.leave())
   }
 
   attach(picker) {
@@ -605,14 +685,47 @@ export class P2P {
       this.remoteOnline = true
       this.refreshRoom()
     } else if (message.kind === 'start' && this.role === 'guest' && !this.started) {
+      const host = message.pick
+      const guest = message.guestPick
+      const ownPick = this.currentPick()
+      if (
+        !validP2PPick(host) ||
+        !validP2PPick(guest) ||
+        !validP2PRound(message.round, host, guest) ||
+        !ownPick ||
+        ownPick.id !== guest.id ||
+        ownPick.position !== guest.position
+      ) {
+        this.status('選角資料不一致，請確認雙方選角後再重新開始。')
+        return
+      }
+      try {
+        this.startSession(message.round, 'ember')
+      } catch (error) {
+        console.error('Unable to prepare P2P match', error)
+        this.status('無法準備對戰，請重新加入房間。')
+        return
+      }
       this.started = true
-      this.acceptPick(message.pick)
+      this.acceptPick(host)
       this.sendRoom({ kind: 'start-ready' })
       this.launch()
     } else if (message.kind === 'start-ready' && this.role === 'host') {
       this.pendingStart?.()
       this.pendingStart = null
+    } else if (message.kind === 'battle-ready' || message.kind === 'battle-state') {
+      this.session?.receive(message)
     }
+  }
+
+  startSession(round, localTeam) {
+    this.session = new P2PSession(
+      { ...round, localTeam },
+      (message) => this.sendRoom(message),
+    )
+    window.dispatchEvent(
+      new CustomEvent('starglade-p2p-session', { detail: this.session }),
+    )
   }
 
   currentPick() {
@@ -661,17 +774,36 @@ export class P2P {
       this.showRoom('請先等待好友加入房間。')
       return
     }
-    if (!this.joined || !this.sendRoom({ kind: 'start', pick: this.currentPick() })) {
+    const hostPick = this.currentPick()
+    const guestPick = this.remotePick
+    if (!validP2PPick(hostPick) || !validP2PPick(guestPick)) {
+      this.showRoom('請等待好友完成選角後再開始。')
+      return
+    }
+    if (hostPick.id === guestPick.id) {
+      this.showRoom('雙方請選擇不同角色後再開始。')
+      return
+    }
+    if (!this.joined) {
       this.showRoom('房間尚未連線完成，請稍後再試。')
       return
     }
     this.starting = true
-    this.showRoom('正在通知好友開始對戰…')
     try {
-      await new Promise((resolve) => {
+      const { makeP2PRound } = await import('./match.js')
+      const seed = (crypto.getRandomValues(new Uint32Array(1))[0] % 0x7fffffff) || 1
+      const round = makeP2PRound(hostPick, guestPick, seed, crypto.randomUUID())
+      if (!this.sendRoom({ kind: 'start', pick: hostPick, guestPick, round })) {
+        this.starting = false
+        this.showRoom('房間尚未連線完成，請稍後再試。')
+        return
+      }
+      this.startSession(round, 'tide')
+      this.showRoom('正在通知好友開始對戰…')
+      await new Promise((resolve, reject) => {
         const timeout = window.setTimeout(() => {
           this.pendingStart = null
-          resolve()
+          reject(new Error('Timed out waiting for the guest to prepare'))
         }, 1200)
         this.pendingStart = () => {
           clearTimeout(timeout)
@@ -682,7 +814,7 @@ export class P2P {
     } catch (error) {
       this.starting = false
       console.error('Unable to notify P2P guest to start', error)
-      this.showRoom('無法通知好友開始，請確認連線後重試。')
+      this.showRoom('好友尚未準備完成，請確認連線後重試。')
     }
   }
 
@@ -696,7 +828,6 @@ export class P2P {
       button.disabled = false
       button.click()
     }
-    window.setTimeout(() => this.leave(), 10000)
   }
 
   updateLaunchButton() {
@@ -785,6 +916,9 @@ export class P2P {
     this.peers.clear()
     this.started = false
     this.starting = false
+    this.session?.disconnect()
+    this.session = null
+    window.dispatchEvent(new CustomEvent('starglade-p2p-session', { detail: null }))
     this.detachPicker()
   }
 }
