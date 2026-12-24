@@ -40,9 +40,10 @@ function x(e){let n=e.id&&r.includes(e.id)?e.id:`sola`,i=e.lane;return{id:n,slot
        <footer class="pick-tail">
          <div class="pick-field pick-slot"></div>
          <div class="pick-field pick-rank"></div>
+         <button type="button" class="sky-quiet net-play" data-action="p2p">P2P 連線</button>
          ${c(`Start match`,`launch`)}
        </footer>
-    </div>`;let y={signal:this.handlers.signal};this.displaySlot=m(this.find(`.pick-slot`),`slot`,`Position`,g,p,e=>{this.current.slot=e},y.signal),m(this.find(`.pick-rank`),`rank`,`Bot difficulty`,_,v,e=>{this.current.rank=e},y.signal),this.displayMotion=m(this.find(`.pick-mini`),`motion`,`Preview motion`,h,this.motion,e=>this.setMotion(e),y.signal),this.find(`.pick-list`).addEventListener(`click`,e=>{let t=e.target.closest(`button`)?.dataset.pilot;t&&t!==this.current.id?this.show(t):t&&this.find(`.pick-view`).classList.contains(`still`)&&this.fit(t)},y),this.find(`.pick-trial`).addEventListener(`click`,e=>{let t=e.target.closest(`[data-motion]`)?.dataset.motion;t&&Object.hasOwn(h,t)&&this.setMotion(t)},y),this.find(`.pick-tools`).addEventListener(`click`,e=>{let t=e.target.closest(`button`)?.dataset.move;t&&this.move(t)},y),window.addEventListener(`resize`,()=>this.reveal(),y),pilotBrowser(this,y),setupArena(this,y),f&&!i.saving&&!o()&&setTimeout(()=>this.prime(),1120);let S=this.find(`#fitting`),C=!1,w=()=>d(async()=>{let{Fitting:e}=await import(`./portrait-BIrRc5Aw.js`).then(e=>e.n);return{Fitting:e}},__vite__mapDeps([0,1,2,3,4,5,6,7]),import.meta.url).then(({Fitting:e})=>{this.closed||C||this.preview||(this.preview=new e(S,this.options.reduced),this.preview.sleep(this.paused),this.fit(this.current.id))}).catch(e=>this.fallback(e));S.addEventListener(`webglcontextlost`,e=>{e.preventDefault(),C=!0,this.ticket++,this.find(`.pick-view`).classList.add(`context-lost`),this.preview?.dispose(),this.preview=void 0},y),S.addEventListener(`webglcontextrestored`,()=>{C=!1,w()},y),w()}prime(){let t=()=>!this.closed&&!this.options.saving&&!document.hidden&&!o();t()&&e(t)}fallback(e){this.closed||(this.find(`.pick-view`).classList.add(`still`),this.find(`.pick-motion span`).textContent=`Pilot portrait`,console.warn(`Preview unavailable`,e))}fit(e){if(!this.preview)return;let t=++this.ticket;this.find(`.pick-view`).classList.remove(`still`),this.find(`.pick-motion span`).textContent=`Drag to turn`,this.preview.choose(e,this.pool).then(()=>{this.closed||t!==this.ticket||(this.find(`.pick-view`).classList.remove(`context-lost`),this.preview?.motion(this.motion),this.active&&this.preview?.perform(this.active))}).catch(e=>{t===this.ticket&&this.fallback(e)})}reveal(){this.browse?.refresh()}show(e,a=!1){this.current.id=e,this.active=void 0,a||(this.current.slot=t[e]);let o=n[e];this.displaySlot(this.current.slot);for(let t of this.root.querySelectorAll(`[data-pilot]`))t.setAttribute(`aria-pressed`,String(t.dataset.pilot===e));this.find(`.sky-draft`).style.setProperty(`--pilot-light`,[`#ffc76d`,`#ff9867`,`#85f5d6`,`#96d8ff`,`#debdff`,`#ffcd71`,`#82ebff`,`#88ead6`,`#ffafc4`,`#d6b6ff`][r.indexOf(e)]??o.light),this.find(`.pick-name h3`).textContent=o.name,this.find(`.pick-name p`).textContent=this.pool===2?cityNames[e]:this.pool?palmaNames[e]:v[e]??o.title,this.find(`.pick-copy b`).textContent=``,this.find(`.pick-copy p`).textContent=y[e]??o.desc,this.find(`.pick-copy`).scrollTop=0,this.find(`.pick-photo img`).src=this.pool?"./art/"+themeKey(this.pool)+"/"+e+".webp":b(e),this.find(`.pick-tools`).innerHTML=i.map((t,n)=>`<button data-move="${t}" aria-label="Preview ${o.skills[t].name}" aria-pressed="false" type="button">
+    </div>`;let y={signal:this.handlers.signal};this.displaySlot=m(this.find(`.pick-slot`),`slot`,`Position`,g,p,e=>{this.current.slot=e},y.signal),m(this.find(`.pick-rank`),`rank`,`Bot difficulty`,_,v,e=>{this.current.rank=e},y.signal),this.displayMotion=m(this.find(`.pick-mini`),`motion`,`Preview motion`,h,this.motion,e=>this.setMotion(e),y.signal),this.find(`.pick-list`).addEventListener(`click`,e=>{let t=e.target.closest(`button`)?.dataset.pilot;t&&t!==this.current.id?this.show(t):t&&this.find(`.pick-view`).classList.contains(`still`)&&this.fit(t)},y),this.find(`.pick-trial`).addEventListener(`click`,e=>{let t=e.target.closest(`[data-motion]`)?.dataset.motion;t&&Object.hasOwn(h,t)&&this.setMotion(t)},y),this.find(`.pick-tools`).addEventListener(`click`,e=>{let t=e.target.closest(`button`)?.dataset.move;t&&this.move(t)},y),window.addEventListener(`resize`,()=>this.reveal(),y),pilotBrowser(this,y),setupArena(this,y),f&&!i.saving&&!o()&&setTimeout(()=>this.prime(),1120);let S=this.find(`#fitting`),C=!1,w=()=>d(async()=>{let{Fitting:e}=await import(`./portrait-BIrRc5Aw.js`).then(e=>e.n);return{Fitting:e}},__vite__mapDeps([0,1,2,3,4,5,6,7]),import.meta.url).then(({Fitting:e})=>{this.closed||C||this.preview||(this.preview=new e(S,this.options.reduced),this.preview.sleep(this.paused),this.fit(this.current.id))}).catch(e=>this.fallback(e));S.addEventListener(`webglcontextlost`,e=>{e.preventDefault(),C=!0,this.ticket++,this.find(`.pick-view`).classList.add(`context-lost`),this.preview?.dispose(),this.preview=void 0},y),S.addEventListener(`webglcontextrestored`,()=>{C=!1,w()},y),w(),p2p.attach(this)}prime(){let t=()=>!this.closed&&!this.options.saving&&!document.hidden&&!o();t()&&e(t)}fallback(e){this.closed||(this.find(`.pick-view`).classList.add(`still`),this.find(`.pick-motion span`).textContent=`Pilot portrait`,console.warn(`Preview unavailable`,e))}fit(e){if(!this.preview)return;let t=++this.ticket;this.find(`.pick-view`).classList.remove(`still`),this.find(`.pick-motion span`).textContent=`Drag to turn`,this.preview.choose(e,this.pool).then(()=>{this.closed||t!==this.ticket||(this.find(`.pick-view`).classList.remove(`context-lost`),this.preview?.motion(this.motion),this.active&&this.preview?.perform(this.active))}).catch(e=>{t===this.ticket&&this.fallback(e)})}reveal(){this.browse?.refresh()}show(e,a=!1){this.current.id=e,this.active=void 0,a||(this.current.slot=t[e]);let o=n[e];this.displaySlot(this.current.slot);for(let t of this.root.querySelectorAll(`[data-pilot]`))t.setAttribute(`aria-pressed`,String(t.dataset.pilot===e));this.find(`.sky-draft`).style.setProperty(`--pilot-light`,[`#ffc76d`,`#ff9867`,`#85f5d6`,`#96d8ff`,`#debdff`,`#ffcd71`,`#82ebff`,`#88ead6`,`#ffafc4`,`#d6b6ff`][r.indexOf(e)]??o.light),this.find(`.pick-name h3`).textContent=o.name,this.find(`.pick-name p`).textContent=this.pool===2?cityNames[e]:this.pool?palmaNames[e]:v[e]??o.title,this.find(`.pick-copy b`).textContent=``,this.find(`.pick-copy p`).textContent=y[e]??o.desc,this.find(`.pick-copy`).scrollTop=0,this.find(`.pick-photo img`).src=this.pool?"./art/"+themeKey(this.pool)+"/"+e+".webp":b(e),this.find(`.pick-tools`).innerHTML=i.map((t,n)=>`<button data-move="${t}" aria-label="Preview ${o.skills[t].name}" aria-pressed="false" type="button">
       <i style="background-position:${n*100/3}% ${r.indexOf(e)%10*100/9}%;${r.indexOf(e)>=30?"background-image:url(./art/start/deck"+Math.floor(r.indexOf(e)/10)+".webp)":r.indexOf(e)>=20?"background-image:url(./art/start/encore.webp)":o.family?"background-image:url(./art/start/flight.webp)":""}"></i><b>${t}</b></button>`).join(``),this.reveal(),this.fit(e)}setMotion(e){this.motion=e,this.active=void 0,this.displayMotion(e);for(let t of this.root.querySelectorAll(`[data-motion]`))t.setAttribute(`aria-pressed`,String(t.dataset.motion===e));for(let e of this.root.querySelectorAll(`[data-move]`))e.setAttribute(`aria-pressed`,`false`);this.find(`.pick-copy b`).textContent=``,this.find(`.pick-copy p`).textContent=y[this.current.id]??n[this.current.id].desc,this.find(`.pick-copy`).scrollTop=0,this.preview?.motion(e)}move(e){let t=n[this.current.id].skills[e];this.active=e;for(let t of this.root.querySelectorAll(`[data-move]`))t.setAttribute(`aria-pressed`,String(t.dataset.move===e));this.find(`.pick-copy b`).textContent=t.name,this.find(`.pick-copy p`).textContent=t.desc,this.find(`.pick-copy`).scrollTop=0,this.find(`.pick-view`).classList.contains(`still`)?this.fit(this.current.id):this.preview?.perform(e)}key(e){
  if(e.target.closest?.('.pick-arena')){
    if(e.target.matches('button')&&['ArrowLeft','ArrowRight'].includes(e.key)){
@@ -252,3 +253,540 @@ function pilotBrowser(draft,events){
   window.addEventListener("resize",resize,events);
   resize();page=Math.floor(Math.max(0,all.indexOf(draft.current.id))/limit);paint();
 }
+
+const projectUrl = 'https://jjlghxudbvaqgudgnvjc.supabase.co'
+const publishableKey = 'sb_publishable_CUV4zo92TFiSaX1_CG72kw_SxeQs6-F'
+const themeKeys = new Set(['aster', 'palma', 'jackpot'])
+const positions = new Set(['top', 'mid', 'jungle', 'carry', 'support'])
+const difficulties = new Set(['easy', 'normal', 'hard'])
+
+const randomRoomCode = () => {
+  const digits = []
+  const bytes = new Uint8Array(16)
+  while (digits.length < 4) {
+    crypto.getRandomValues(bytes)
+    for (const byte of bytes) {
+      if (byte < 250) digits.push(String(byte % 10))
+      if (digits.length === 4) break
+    }
+  }
+  return digits.join('')
+}
+
+const validPick = (pick) =>
+  pick &&
+  typeof pick.id === 'string' &&
+  /^[a-z0-9-]{1,32}$/.test(pick.id) &&
+  themeKeys.has(pick.theme) &&
+  positions.has(pick.role || pick.lane) &&
+  difficulties.has(pick.difficulty)
+
+export class P2P {
+  constructor() {
+    this.dialog = document.createElement('dialog')
+    this.dialog.id = 'p2p-dialog'
+    this.dialog.setAttribute('aria-labelledby', 'p2p-title')
+    this.dialog.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-p2p]')
+      if (button && !button.disabled) this.handle(button.dataset.p2p)
+    })
+    this.dialog.addEventListener('submit', (event) => {
+      event.preventDefault()
+      this.handle('join')
+    })
+    this.dialog.addEventListener('cancel', (event) => {
+      event.preventDefault()
+      this.dialog.close()
+    })
+    this.dialog.addEventListener('keydown', (event) => event.stopPropagation())
+    document.body.append(this.dialog)
+    this.socket = null
+    this.role = null
+    this.roomCode = null
+    this.picker = null
+    this.peers = new Map()
+    this.pendingStart = null
+    this.sequence = 0
+    this.leavePicker = null
+    this.joinTimer = 0
+    this.heartbeat = 0
+    this.joined = false
+    this.joinRef = null
+    this.peerKey = null
+    this.bypassLaunch = false
+    this.selectionTimer = 0
+    this.started = false
+    this.starting = false
+    window.addEventListener('pagehide', () => this.leave())
+  }
+
+  attach(picker) {
+    this.detachPicker()
+    this.picker = picker
+    const root = picker.root
+    const capture = (event) => {
+      const button = event.target.closest('button[data-action]')
+      if (!button) return
+      if (button.dataset.action === 'p2p') {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        this.open()
+      } else if (button.dataset.action === 'launch') {
+        if (this.bypassLaunch) {
+          this.bypassLaunch = false
+          return
+        }
+        if (this.role) {
+          event.preventDefault()
+          event.stopImmediatePropagation()
+          this.handleLaunch().catch((error) => {
+            console.error('Unable to start P2P match', error)
+            this.showRoom('無法通知好友開始，請確認連線後重試。')
+          })
+        }
+      } else if (button.dataset.action === 'home' && this.role) {
+        this.leave()
+      }
+    }
+    const changed = () => {
+      clearTimeout(this.selectionTimer)
+      this.selectionTimer = setTimeout(() => this.sendPick(), 0)
+    }
+    root.addEventListener('click', capture, true)
+    root.addEventListener('click', changed)
+    root.addEventListener('change', changed)
+    this.leavePicker = () => {
+      root.removeEventListener('click', capture, true)
+      root.removeEventListener('click', changed)
+      root.removeEventListener('change', changed)
+      clearTimeout(this.selectionTimer)
+      this.leavePicker = null
+    }
+    picker.p2pDetach = () => this.detachPicker()
+    if (this.role) this.updateLaunchButton()
+  }
+
+  detachPicker() {
+    this.leavePicker?.()
+    if (this.picker) {
+      const button = this.picker.root.querySelector('[data-launch]')
+      if (button) button.disabled = false
+      delete this.picker.p2pDetach
+    }
+    this.picker = null
+  }
+
+  open() {
+    if (this.role) {
+      this.showRoom()
+      return
+    }
+    this.dialog.className = ''
+    this.dialog.innerHTML = `<div class="p2p-content">
+      <button type="button" class="p2p-close" data-p2p="close" aria-label="關閉">×</button>
+      <p class="p2p-kicker">星谷 · 好友連線</p>
+      <h2 id="p2p-title">P2P 連線</h2>
+      <p class="p2p-info">建立四位數房號，或輸入好友提供的房號加入。</p>
+      <div class="p2p-actions">
+        <button type="button" class="p2p-primary" data-p2p="create">建立房間</button>
+      </div>
+      <form class="p2p-join">
+        <label for="p2p-code">加入房間</label>
+        <div><input id="p2p-code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" placeholder="輸入 4 位數房號" required>
+        <button type="submit">加入</button></div>
+      </form>
+      <p class="p2p-status" role="status"></p>
+    </div>`
+    if (!this.dialog.open) this.dialog.showModal()
+  }
+
+  async handle(action) {
+    if (action === 'close') {
+      this.dialog.close()
+      return
+    }
+    if (action === 'leave') {
+      this.leave()
+      this.open()
+      return
+    }
+    if (action === 'copy') {
+      try {
+        await navigator.clipboard.writeText(this.roomCode)
+        this.status('房號已複製。')
+      } catch (error) {
+        console.error('Unable to copy P2P room code', error)
+        this.status('無法複製房號，請手動告知好友。')
+      }
+      return
+    }
+    if (action === 'create') {
+      this.connect(randomRoomCode(), 'host')
+      return
+    }
+    if (action === 'join') {
+      const code = this.dialog.querySelector('#p2p-code').value.trim()
+      if (!/^\d{4}$/.test(code)) {
+        this.status('請輸入 4 位數房號。')
+        return
+      }
+      this.connect(code, 'guest')
+    }
+  }
+
+  async connect(code, role) {
+    const picker = this.picker
+    this.leave()
+    if (picker) this.attach(picker)
+    this.roomCode = code
+    this.role = role
+    this.peers.clear()
+    this.started = false
+    this.showRoom('正在連線…')
+    const url = new URL('/realtime/v1/websocket', projectUrl)
+    url.protocol = 'wss:'
+    url.searchParams.set('apikey', publishableKey)
+    url.searchParams.set('vsn', '1.0.0')
+    try {
+      const socket = (this.socket = new WebSocket(url))
+      const topic = 'realtime:starglade-room-' + code
+      this.topic = topic
+      socket.addEventListener('open', () => {
+        if (socket !== this.socket) return
+        this.joinRef = String(this.sequence + 1)
+        this.sendPhoenix('phx_join', {
+          config: {
+            broadcast: { ack: false, self: false },
+            presence: { enabled: true, key: (this.peerKey = crypto.randomUUID()) },
+            postgres_changes: [],
+            private: false,
+          },
+        }, this.topic, this.joinRef)
+        this.joinTimer = window.setTimeout(() => {
+          if (!this.joined) this.fail('連線逾時，請稍後再試。')
+        }, 10000)
+      })
+      socket.addEventListener('message', (event) => {
+        if (socket === this.socket) this.receive(event.data)
+      })
+      socket.addEventListener('error', () => {
+        if (socket === this.socket) this.fail('無法連線至 Supabase Realtime。')
+      })
+      socket.addEventListener('close', () => {
+        if (socket === this.socket && !this.started)
+          this.fail('房間連線中斷，請重新連線。')
+      })
+      this.heartbeat = window.setInterval(() => {
+        if (socket === this.socket && socket.readyState === WebSocket.OPEN)
+          this.sendPhoenix('heartbeat', {}, 'phoenix', null)
+      }, 25000)
+    } catch (error) {
+      console.error('Unable to connect to P2P room', error)
+      this.fail('無法建立房間連線。')
+    }
+  }
+
+  sendPhoenix(event, payload, topic = this.topic, joinRef = this.joinRef) {
+    if (this.socket?.readyState !== WebSocket.OPEN) return false
+    this.socket.send(
+      JSON.stringify({
+        topic,
+        event,
+        payload,
+        ref: String(++this.sequence),
+        join_ref: joinRef ?? null,
+      }),
+    )
+    return true
+  }
+
+  receive(raw) {
+    let message
+    try {
+      message = JSON.parse(raw)
+    } catch (error) {
+      console.error('Invalid Supabase Realtime message', error)
+      return
+    }
+    if (message.event === 'phx_reply') {
+      if (message.payload?.status !== 'ok') {
+        this.fail('Supabase Realtime 拒絕加入房間。')
+        return
+      }
+      if (message.ref && !this.joined) {
+        clearTimeout(this.joinTimer)
+        this.joined = true
+        this.joinRef = message.join_ref || message.ref
+        this.sendPhoenix('presence', {
+          type: 'presence',
+          event: 'track',
+          payload: { role: this.role },
+        })
+        this.sendRoom({ kind: 'hello', role: this.role })
+        this.listenForJoin()
+        this.refreshRoom()
+      }
+      return
+    }
+    if (message.event === 'phx_error' || message.event === 'phx_close') {
+      this.fail('房間連線發生錯誤，請重新加入。')
+      return
+    }
+    if (message.event === 'presence_state') {
+      this.updatePeers(message.payload)
+      return
+    }
+    if (message.event === 'presence_diff') {
+      this.updatePeers(message.payload?.joins, true)
+      for (const key of Object.keys(message.payload?.leaves || {})) this.peers.delete(key)
+      this.remoteOnline = this.peers.size > 0
+      this.refreshRoom()
+      return
+    }
+    if (message.event !== 'broadcast' || message.payload?.event !== 'p2p')
+      return
+    this.receiveRoom(message.payload.payload)
+  }
+
+  updatePeers(data, merge = false) {
+    if (!merge) this.peers.clear()
+    for (const [key, value] of Object.entries(data || {})) {
+      if (key === this.peerKey) continue
+      for (const meta of value.metas || []) {
+        if (meta.role === 'host' || meta.role === 'guest')
+          this.peers.set(key, meta.role)
+      }
+    }
+    this.remoteOnline = this.peers.size > 0
+    const conflict = [...this.peers.values()].some((peerRole) => peerRole === this.role)
+    if (conflict) {
+      this.fail('房間號碼已有人使用，請重新建立房間或確認房號。')
+      return
+    }
+    this.refreshRoom()
+  }
+
+  listenForJoin() {
+    clearTimeout(this.joinTimer)
+    this.joinTimer = window.setTimeout(() => {
+      if (this.role === 'guest' && !this.remoteOnline)
+        this.status('尚未找到房主，請確認房號後再試。')
+    }, 7000)
+  }
+
+  sendRoom(message) {
+    return this.sendPhoenix('broadcast', {
+      type: 'broadcast',
+      event: 'p2p',
+      payload: message,
+    })
+  }
+
+  receiveRoom(message) {
+    if (!message || typeof message !== 'object') return
+    if (message.kind === 'hello') {
+      if (message.role === this.role) {
+        this.fail('房間號碼已有人使用，請重新建立房間或確認房號。')
+        return
+      }
+      this.remoteOnline = true
+      if (this.role === 'host') {
+        this.sendRoom({ kind: 'welcome', pick: this.currentPick() })
+      } else {
+        this.sendPick()
+      }
+      this.refreshRoom()
+    } else if (message.kind === 'welcome' && this.role === 'guest') {
+      this.remoteOnline = true
+      this.acceptPick(message.pick)
+      this.refreshRoom()
+    } else if (message.kind === 'pick') {
+      this.acceptPick(message.pick)
+      this.remoteOnline = true
+      this.refreshRoom()
+    } else if (message.kind === 'start' && this.role === 'guest' && !this.started) {
+      this.started = true
+      this.acceptPick(message.pick)
+      this.sendRoom({ kind: 'start-ready' })
+      this.launch()
+    } else if (message.kind === 'start-ready' && this.role === 'host') {
+      this.pendingStart?.()
+      this.pendingStart = null
+    }
+  }
+
+  currentPick() {
+    const selection = this.picker?.selection()
+    if (!selection || !validPick(selection)) return null
+    return {
+      id: selection.id,
+      name: this.picker.root.querySelector('.pick-name h3')?.textContent || selection.id,
+      position: selection.role || selection.lane,
+      theme: selection.theme,
+      difficulty: selection.difficulty,
+    }
+  }
+
+  acceptPick(pick) {
+    if (
+      !pick ||
+      !validPick({
+        id: pick.id,
+        role: pick.position,
+        theme: pick.theme,
+        difficulty: pick.difficulty,
+      }) ||
+      typeof pick.name !== 'string' ||
+      pick.name.length > 64
+    )
+      return
+    this.remotePick = pick
+  }
+
+  sendPick() {
+    if (!this.role || !this.joined) return
+    const pick = this.currentPick()
+    if (pick) this.sendRoom({ kind: 'pick', pick })
+    this.refreshRoom()
+  }
+
+  async handleLaunch() {
+    if (this.role === 'guest') {
+      this.status('請等待房主開始對戰。')
+      this.showRoom('等待房主開始對戰。')
+      return
+    }
+    if (this.starting) return
+    if (!this.remoteOnline) {
+      this.showRoom('請先等待好友加入房間。')
+      return
+    }
+    if (!this.joined || !this.sendRoom({ kind: 'start', pick: this.currentPick() })) {
+      this.showRoom('房間尚未連線完成，請稍後再試。')
+      return
+    }
+    this.starting = true
+    this.showRoom('正在通知好友開始對戰…')
+    try {
+      await new Promise((resolve) => {
+        const timeout = window.setTimeout(() => {
+          this.pendingStart = null
+          resolve()
+        }, 1200)
+        this.pendingStart = () => {
+          clearTimeout(timeout)
+          resolve()
+        }
+      })
+      this.launch()
+    } catch (error) {
+      this.starting = false
+      console.error('Unable to notify P2P guest to start', error)
+      this.showRoom('無法通知好友開始，請確認連線後重試。')
+    }
+  }
+
+  launch() {
+    if (!this.picker) return
+    this.started = true
+    this.dialog.close()
+    this.bypassLaunch = true
+    const button = this.picker.root.querySelector('[data-launch]')
+    if (button) {
+      button.disabled = false
+      button.click()
+    }
+    window.setTimeout(() => this.leave(), 10000)
+  }
+
+  updateLaunchButton() {
+    const button = this.picker?.root.querySelector('[data-launch]')
+    if (button) button.disabled = this.role === 'guest'
+  }
+
+  refreshRoom() {
+    if (!this.role || !this.dialog.open || !this.dialog.classList.contains('p2p-room'))
+      return
+    const state = this.dialog.querySelector('.p2p-status')
+    const friend = this.dialog.querySelector('.p2p-friend')
+    const start = this.dialog.querySelector('[data-p2p="leave"]')
+    if (state) {
+      state.textContent = this.remoteOnline
+        ? '好友已連線' + (this.remotePick ? ' · ' + this.remotePick.name : ' · 正在選角')
+        : this.role === 'host'
+          ? '等待好友加入…'
+          : '正在尋找房主…'
+    }
+    if (friend)
+      friend.textContent = this.remotePick
+        ? this.remotePick.name + ' · ' + this.remotePick.position
+        : '尚未選角'
+    if (start) start.textContent = this.role === 'host' ? '離開房間' : '離開房間'
+    this.updateLaunchButton()
+  }
+
+  showRoom(status = '') {
+    const code = this.roomCode || ''
+    this.dialog.className = 'p2p-room'
+    this.dialog.innerHTML = `<div class="p2p-content">
+      <button type="button" class="p2p-close" data-p2p="close" aria-label="關閉">×</button>
+      <p class="p2p-kicker">${this.role === 'host' ? '房主' : '好友'} · P2P 連線</p>
+      <h2 id="p2p-title">${this.role === 'host' ? '房間已建立' : '加入房間'}</h2>
+      <p class="p2p-info">將房號提供給好友，雙方選角後由房主開始對戰。</p>
+      <div class="p2p-code"><span>房間號碼</span><strong></strong><button type="button" data-p2p="copy">複製房號</button></div>
+      <div class="p2p-friend-row"><span>好友選角</span><b class="p2p-friend">尚未選角</b></div>
+      <p class="p2p-status" role="status">${status}</p>
+      <div class="p2p-room-actions"><button type="button" data-p2p="leave">離開房間</button></div>
+    </div>`
+    this.dialog.querySelector('.p2p-code strong').textContent = code
+    if (!this.dialog.open) this.dialog.showModal()
+    this.refreshRoom()
+  }
+
+  status(message) {
+    const status = this.dialog.querySelector('.p2p-status')
+    if (status) status.textContent = message
+  }
+
+  fail(message) {
+    clearInterval(this.heartbeat)
+    clearTimeout(this.joinTimer)
+    this.socket?.close()
+    this.socket = null
+    this.role = null
+    this.roomCode = null
+    this.joined = false
+    this.joinRef = null
+    this.peerKey = null
+    this.remoteOnline = false
+    this.remotePick = null
+    this.starting = false
+    this.updateLaunchButton()
+    this.open()
+    this.status(message)
+  }
+
+  leave() {
+    clearInterval(this.heartbeat)
+    clearTimeout(this.joinTimer)
+    this.pendingStart?.()
+    this.pendingStart = null
+    if (this.socket?.readyState === WebSocket.OPEN)
+      this.sendPhoenix('phx_leave', {})
+    this.socket?.close()
+    this.socket = null
+    this.role = null
+    this.roomCode = null
+    this.joined = false
+    this.joinRef = null
+    this.peerKey = null
+    this.remoteOnline = false
+    this.remotePick = null
+    this.peers.clear()
+    this.started = false
+    this.starting = false
+    this.detachPicker()
+  }
+}
+
+export const p2p = new P2P()

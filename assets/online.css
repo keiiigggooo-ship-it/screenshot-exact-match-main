@@ -729,3 +729,168 @@ html[data-online] .z-portable .z-table tbody th strong .net-guest {
     height: 32px;
   }
 }
+#p2p-dialog {
+  --paper: #fffaec;
+  --pale: #bad0e1;
+  --glow: #aaf5fc;
+  color: var(--paper);
+  width: min(460px, calc(100vw - 26px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #e6cb909c;
+  border-radius: 17px;
+  background:
+    radial-gradient(90% 55% at 84% -12%, #328ca875, transparent),
+    linear-gradient(158deg, #122c43, #08192a 55%, #07121e);
+  box-shadow: 0 18px 86px #000b, inset 0 0 0 4px #0c263d;
+  color: var(--paper);
+  font: 500 17px/1.4 'Starglade Sans', system-ui, sans-serif;
+  overflow: auto;
+}
+#p2p-dialog::backdrop {
+  background: #020b17bd;
+  backdrop-filter: blur(8px);
+}
+#p2p-dialog * {
+  box-sizing: border-box;
+}
+#p2p-dialog .p2p-content {
+  padding: clamp(22px, 5vw, 34px);
+}
+#p2p-dialog h2,
+#p2p-dialog p {
+  margin: 0;
+}
+#p2p-dialog h2 {
+  margin: 5px 0;
+  font: 600 clamp(28px, 3.5vw, 38px)/1.1 'Starglade Spectral', Georgia, serif;
+}
+#p2p-dialog .p2p-kicker {
+  color: #efd19d;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+#p2p-dialog .p2p-info,
+#p2p-dialog .p2p-join label,
+#p2p-dialog .p2p-friend-row span {
+  color: var(--pale);
+}
+#p2p-dialog button,
+#p2p-dialog input {
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 14px;
+  border: 1px solid #b0dcfb36;
+  border-radius: 8px;
+  background: #96cee309;
+  color: inherit;
+  font: inherit;
+}
+#p2p-dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  font-weight: 650;
+}
+#p2p-dialog button:hover {
+  border-color: var(--glow);
+  background-color: #7ee0ff17;
+}
+#p2p-dialog :focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 2px;
+}
+#p2p-dialog .p2p-close {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  width: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--pale);
+  font-size: 24px;
+}
+#p2p-dialog .p2p-actions {
+  margin: 19px 0;
+}
+#p2p-dialog .p2p-actions button,
+#p2p-dialog .p2p-room-actions button {
+  width: 100%;
+}
+#p2p-dialog .p2p-primary {
+  border-color: #fff4cf;
+  background: linear-gradient(#ffecb9, #e7b971);
+  color: #192033;
+  font-weight: 720;
+}
+#p2p-dialog .p2p-join {
+  padding-top: 16px;
+  border-top: 1px solid #b0dcfb36;
+}
+#p2p-dialog .p2p-join > div,
+#p2p-dialog .p2p-code,
+#p2p-dialog .p2p-friend-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#p2p-dialog .p2p-join > div {
+  margin-top: 7px;
+}
+#p2p-dialog input {
+  flex: 1;
+  width: 0;
+  background: #010b1585;
+  letter-spacing: 0.1em;
+  user-select: text;
+}
+#p2p-dialog .p2p-code {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 20px 0;
+}
+#p2p-dialog .p2p-code span,
+#p2p-dialog .p2p-friend-row span {
+  font-size: 14px;
+}
+#p2p-dialog .p2p-code strong {
+  grid-column: 1;
+  font-size: 27px;
+  letter-spacing: 0.18em;
+}
+#p2p-dialog .p2p-code button {
+  grid-column: 2;
+  grid-row: 1/3;
+  color: var(--glow);
+}
+#p2p-dialog .p2p-friend-row {
+  justify-content: space-between;
+  border-top: 1px solid #b0dcfb36;
+  padding-top: 13px;
+}
+#p2p-dialog .p2p-friend {
+  max-width: 65%;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+#p2p-dialog .p2p-status {
+  min-height: 1.4em;
+  margin-top: 14px;
+  color: var(--glow);
+}
+#p2p-dialog .p2p-room-actions {
+  margin-top: 12px;
+}
+@media (max-width: 400px) {
+  #p2p-dialog .p2p-content {
+    padding: 22px 17px;
+  }
+  #p2p-dialog .p2p-code {
+    gap: 4px;
+  }
+}

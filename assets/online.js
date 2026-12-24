@@ -328,6 +328,7 @@ export class Online {
       this.picker = picker
       if (taken.includes(picker.current.id)) picker.show(pilotIds.find((id) => !taken.includes(id)))
       const root = picker.root
+      root.querySelector('[data-action="p2p"]')?.setAttribute('hidden', '')
       const label = { public: 'Find match', private: 'Create room', join: 'Join room' }[mode]
       root.querySelector('[data-launch] span').textContent = label
       if (mode === 'join') {
