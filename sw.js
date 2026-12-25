@@ -3,7 +3,7 @@ const lengths=[1835618,430938,986384,380566,220993,204691,372758,212113,187371,4
 const catalog=Object.keys(table).map((file,i)=>({file,size:lengths[i]}))
 const total=catalog.reduce((size,row)=>size+row.size,0)
 const scope=self.registration.scope
-const bucket='starglade-v1:'+scope
+const bucket='starglade-v20261225:'+scope
 const key=file=>scope+file+'?sg='+table[file]
 const allow=new Set(Object.keys(table).map(key))
 
@@ -59,11 +59,17 @@ async function upgrade(){
     throw error
   }
 }
-self.addEventListener('install',event=>event.waitUntil(upgrade()))
+self.addEventListener('install',event=>event.waitUntil(upgrade().then(()=>self.skipWaiting())))
+
+self.addEventListener('message',event=>{
+  if(event.data?.type==='SKIP_WAITING')event.waitUntil(self.skipWaiting())
+})
 
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     try{
+      const names=await caches.keys()
+      await Promise.all(names.filter(name=>name!==bucket&&name.startsWith('starglade-')&&name.endsWith(':'+scope)).map(name=>caches.delete(name)))
       const cache=await caches.open(bucket)
       const entries=await cache.keys()
       await Promise.all(entries.filter(req=>!allow.has(req.url)).map(req=>cache.delete(req)))
@@ -85,8 +91,24 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     let cache,saving
     try{
+      cache=await caches.open(bucket)
+      if(file==='index.html'||file.endsWith('.js')){
+        try{
+          const response=await fetch(request,{cache:'no-cache'})
+          if(response.ok){
+            if(response.status===200&&response.type==='basic'&&!response.redirected){
+              saving=remember(cache,file,response.clone()).catch(()=>{})
+            }
+            return response
+          }
+          return await cache.match(key(file))||response
+        }catch(error){
+          const hit=await cache.match(key(file))
+          if(hit)return hit
+          throw error
+        }
+      }
       try{
-        cache=await caches.open(bucket)
         const hit=await cache.match(key(file))
         if(hit)return hit
       }catch{}

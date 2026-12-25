@@ -49,6 +49,28 @@
 <div id="oops" role="alert" hidden></div>
 <noscript>請啟用 JavaScript 以遊玩 Starglade。</noscript>
 <script>
+  if ('serviceWorker' in navigator) {
+    const serviceWorker = navigator.serviceWorker
+    const hadController = !!serviceWorker.controller
+    serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) window.location.reload()
+    }, { once: true })
+    serviceWorker.ready.then(registration => {
+      const activate = worker => worker?.postMessage({ type: 'SKIP_WAITING' })
+      if (registration.waiting) activate(registration.waiting)
+      registration.addEventListener('updatefound', () => {
+        const worker = registration.installing
+        if (!worker) return
+        const skipWaiting = () => {
+          if (worker.state === 'installed') activate(worker)
+        }
+        worker.addEventListener('statechange', skipWaiting)
+        skipWaiting()
+      })
+    }).catch(error => console.error('Service Worker update failed', error))
+  }
+</script>
+<script>
   document.addEventListener('DOMContentLoaded', () => {
     const launch = document.getElementById('launch')
     if (document.documentElement.dataset.screen && getComputedStyle(launch).getPropertyValue('--serif')) return
