@@ -258,7 +258,8 @@ function pilotBrowser(draft,events){
 const projectUrl = 'https://jjlghxudbvaqgudgnvjc.supabase.co'
 const publishableKey = 'sb_publishable_CUV4zo92TFiSaX1_CG72kw_SxeQs6-F'
 const themeKeys = new Set(['aster', 'palma', 'jackpot'])
-const positions = new Set(['top', 'mid', 'jungle', 'carry', 'support'])
+const p2pPositions = ['top', 'mid', 'jungle', 'carry', 'support']
+const positions = new Set(p2pPositions)
 const difficulties = new Set(['easy', 'normal', 'hard'])
 
 const randomRoomCode = () => {
@@ -351,9 +352,12 @@ const validP2PRound = (round, host, guest) => {
     round.players.some(
       (player) =>
         player.pilot === guest.id &&
-        player.team === 'ember' &&
-        player.slot === guest.position &&
-        round.lineups.ember[player.seat - 5] === guest.id,
+        player.team === 'tide' &&
+        player.slot ===
+          (guest.position === host.position
+            ? p2pPositions.find((position) => position !== host.position)
+            : guest.position) &&
+        round.lineups.tide[player.seat] === guest.id,
     )
   )
 }
@@ -700,7 +704,7 @@ export class P2P {
         return
       }
       try {
-        this.startSession(message.round, 'ember')
+        this.startSession(message.round, 'tide', ownPick.id)
       } catch (error) {
         console.error('Unable to prepare P2P match', error)
         this.status('無法準備對戰，請重新加入房間。')
@@ -718,9 +722,9 @@ export class P2P {
     }
   }
 
-  startSession(round, localTeam) {
+  startSession(round, localTeam, localPilot) {
     this.session = new P2PSession(
-      { ...round, localTeam },
+      { ...round, localTeam, localPilot },
       (message) => this.sendRoom(message),
     )
     window.dispatchEvent(
@@ -798,7 +802,7 @@ export class P2P {
         this.showRoom('房間尚未連線完成，請稍後再試。')
         return
       }
-      this.startSession(round, 'tide')
+      this.startSession(round, 'tide', hostPick.id)
       this.showRoom('正在通知好友開始對戰…')
       await new Promise((resolve, reject) => {
         const timeout = window.setTimeout(() => {

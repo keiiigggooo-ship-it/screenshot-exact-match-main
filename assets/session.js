@@ -131,10 +131,12 @@ export class P2PSession {
     this.round = round
     this.p2p = true
     this.send = send
-    this.localPlayer = round.players.find((player) => player.team === round.localTeam)
-    this.remotePlayer = round.players.find((player) => player.team !== round.localTeam)
+    this.localPlayer = round.players.find(
+      (player) => player.pilot === round.localPilot && player.team === round.localTeam,
+    )
+    this.remotePlayer = round.players.find((player) => player.pilot !== round.localPilot)
     if (!this.localPlayer || !this.remotePlayer)
-      throw new TypeError('P2P round must contain one player on each team')
+      throw new TypeError('P2P round must identify two distinct players')
     this.ready = false
     this.bound = false
     this.remoteReady = false

@@ -13,22 +13,26 @@ test('P2P round shares seeded teams and reserves both selected Pilots', () => {
   assert.equal(round.lineups.tide.length, 5)
   assert.equal(round.lineups.ember.length, 5)
   assert.equal(new Set([...round.lineups.tide, ...round.lineups.ember]).size, 10)
-  assert.deepEqual(round.players, [
-    {
-      seat: round.lineups.tide.indexOf(host.id),
-      pilot: host.id,
-      guest: false,
-      team: 'tide',
-      slot: host.position,
-    },
-    {
-      seat: 5 + round.lineups.ember.indexOf(guest.id),
-      pilot: guest.id,
-      guest: true,
-      team: 'ember',
-      slot: guest.position,
-    },
-  ])
+  assert.equal(round.players.length, 2)
+  assert.ok(round.players.every((player) => player.team === 'tide'))
+  assert.equal(round.players.find((player) => player.pilot === host.id).slot, host.position)
+  assert.equal(round.players.find((player) => player.pilot === guest.id).slot, guest.position)
+  assert.notEqual(
+    round.players.find((player) => player.pilot === host.id).slot,
+    round.players.find((player) => player.pilot === guest.id).slot,
+  )
+
+  const samePosition = makeP2PRound(
+    host,
+    { ...guest, position: host.position },
+    1731,
+    sessionId,
+  )
+  const hostSeat = samePosition.players.find((player) => player.pilot === host.id)
+  const guestSeat = samePosition.players.find((player) => player.pilot === guest.id)
+  assert.equal(hostSeat.team, 'tide')
+  assert.equal(guestSeat.team, 'tide')
+  assert.notEqual(hostSeat.slot, guestSeat.slot)
 
   const alreadyDrawn = round.lineups.tide.find((pilot) => pilot !== host.id)
   const collision = makeP2PRound(
@@ -38,7 +42,7 @@ test('P2P round shares seeded teams and reserves both selected Pilots', () => {
     sessionId,
   )
   assert.equal(new Set([...collision.lineups.tide, ...collision.lineups.ember]).size, 10)
-  assert.equal(collision.slots[alreadyDrawn].team, 'ember')
+  assert.equal(collision.slots[alreadyDrawn].team, 'tide')
   assert.equal(collision.slots[alreadyDrawn].slot, 'jungle')
 })
 
@@ -46,9 +50,10 @@ test('P2P session waits for both peers and applies remote state and skills', () 
   const round = {
     sessionId: '12345678-1234-1234-1234-123456789abc',
     localTeam: 'tide',
+    localPilot: 'sola',
     players: [
       { pilot: 'sola', team: 'tide' },
-      { pilot: 'vesk', team: 'ember' },
+      { pilot: 'vesk', team: 'tide' },
     ],
   }
   const pilot = (id, team) => ({
@@ -73,7 +78,7 @@ test('P2P session waits for both peers and applies remote state and skills', () 
     stats: { hpMax: 100, manaMax: 100 },
   })
   const local = pilot(1, 'tide')
-  const remote = pilot(2, 'ember')
+  const remote = pilot(2, 'tide')
   const sim = {
     champions: [local, remote],
     coaches: new Map([[remote.id, true]]),
@@ -115,6 +120,9 @@ test('P2P session waits for both peers and applies remote state and skills', () 
   session.bind(game)
   session.lastSend = -Infinity
 
+  assert.equal(session.localPlayer.pilot, 'sola')
+  assert.equal(session.remotePlayer.pilot, 'vesk')
+  assert.equal(session.local.team, session.remote.team)
   assert.equal(session.ready, false)
   assert.equal(sim.begun, undefined)
   assert.equal(session.receive({

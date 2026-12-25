@@ -5,7 +5,6 @@ import {
   f as n,
   i as r,
   l as i,
-  n as roleMap,
   o as a,
   r as o,
   s,
@@ -4336,33 +4335,26 @@ export function makeP2PRound(host, guest, seed, sessionId) {
     pick.position === `carry` || pick.position === `support` ? `bottom` : pick.position
   const role = (pick) => (lane(pick) === `bottom` ? pick.position : undefined)
   const { lineups, slots } = c(host.id, seed, lane(host), role(host))
-  const present = new Set([...lineups.tide, ...lineups.ember])
 
-  if (present.has(guest.id)) {
-    const team = lineups.tide.includes(guest.id) ? `tide` : `ember`
-    const lineup = lineups[team]
-    const index = lineup.indexOf(guest.id)
-    const slot = slots[guest.id].slot
-    const used = new Set([...lineups.tide, ...lineups.ember])
-    used.delete(guest.id)
-    const pool = Object.keys(a).filter((id) => roleMap[id] === slot && !used.has(id))
-    const candidates = pool.length
-      ? pool
-      : Object.keys(a).filter((id) => !used.has(id))
-    if (!candidates.length) throw new Error(`No replacement Pilot is available`)
-    const rng = re((seed + 0x51ed270b) % 0x7fffffff || 1)
-    const replacement = candidates[rng.int(candidates.length)]
-    lineup[index] = replacement
-    delete slots[guest.id]
-    slots[replacement] = { team, slot }
+  const guestSlot =
+    guest.position === host.position
+      ? [`top`, `mid`, `jungle`, `carry`, `support`].find((slot) => slot !== host.position)
+      : guest.position
+  const guestLocation = [`tide`, `ember`]
+    .map((team) => ({ team, index: lineups[team].indexOf(guest.id) }))
+    .find(({ index }) => index >= 0)
+  const targetIndex = lineups.tide.findIndex((id) => slots[id]?.slot === guestSlot)
+  if (targetIndex < 0) throw new Error(`No allied slot is available for the guest`)
+  const targetPilot = lineups.tide[targetIndex]
+  if (guestLocation) {
+    const guestOriginSlot = slots[guest.id].slot
+    lineups[guestLocation.team][guestLocation.index] = targetPilot
+    slots[targetPilot] = { team: guestLocation.team, slot: guestOriginSlot }
+  } else {
+    delete slots[targetPilot]
   }
-
-  const opposing = lineups.ember.find((id) => slots[id]?.slot === guest.position)
-  if (!opposing) throw new Error(`No opposing slot is available for the guest`)
-  const opposingIndex = lineups.ember.indexOf(opposing)
-  lineups.ember[opposingIndex] = guest.id
-  delete slots[opposing]
-  slots[guest.id] = { team: `ember`, slot: guest.position }
+  lineups.tide[targetIndex] = guest.id
+  slots[guest.id] = { team: `tide`, slot: guestSlot }
 
   const players = []
   for (const team of [`tide`, `ember`]) {
